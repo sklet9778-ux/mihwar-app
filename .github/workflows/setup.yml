@@ -1,0 +1,34 @@
+name: Setup and test
+on: push
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack zip
+        run: |
+          for f in ./*; do
+            [ -f "$f" ] || continue
+            if unzip -tq "$f" >/dev/null 2>&1; then
+              unzip -oq "$f"
+              rm -f "$f"
+            fi
+          done
+          if [ -d mihwar ]; then
+            rm -rf mihwar/.github
+            cp -r mihwar/. .
+            rm -rf mihwar
+            git config user.name github-actions
+            git config user.email actions@github.com
+            git add -A
+            git commit -m "Unpack project"
+            git push
+          fi
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Test
+        run: |
+          if [ -f package.json ]; then npm install && npm test; fi
