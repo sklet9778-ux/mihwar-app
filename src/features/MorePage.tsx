@@ -1,29 +1,22 @@
-import { Link } from 'react-router-dom';
-import { useLiveQuery } from 'dexie-react-hooks';
-import { Target, Repeat, Timer, GraduationCap, Sparkles, Briefcase, PenLine, BarChart3, Folder, Layers, Search, Archive, Settings, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useLang, useT } from '../i18n/i18n';
-import { repos } from '../db/repo';
-
 export function MorePage() {
-  const t = useT(); const lang = useLang(s => s.lang); const Arrow = lang === 'ar' ? ChevronLeft : ChevronRight;
-  const secs = (useLiveQuery(() => repos.sections.list(), []) ?? []).filter(s => !s.parentId && !s.hidden).sort((a, b) => a.order - b.order);
-  const Row = ({ to, icon, label }: { to: string; icon: React.ReactNode; label: string }) => (<Link to={to} className="card row sec">{icon}<span className="t"><strong>{label}</strong></span><Arrow size={18} /></Link>);
-  return (<>
-    <h1>{t('more')}</h1>
-    <div className="list" style={{ marginTop: 8 }}>
-      <Row to="/goals" icon={<Target size={20} />} label={t('goals')} /><Row to="/habits" icon={<Repeat size={20} />} label={t('habits')} />
-      <Row to="/time" icon={<Timer size={20} />} label={t('time')} /><Row to="/learning" icon={<GraduationCap size={20} />} label={t('learning')} />
-      <Row to="/skills" icon={<Sparkles size={20} />} label={t('skills')} /><Row to="/projects" icon={<Briefcase size={20} />} label={t('projects')} />
-      <Row to="/space" icon={<PenLine size={20} />} label={t('space')} /><Row to="/stats" icon={<BarChart3 size={20} />} label={t('stats')} />
-    </div>
-    <h3 style={{ margin: '24px 0 8px' }}>{t('sections')}</h3>
-    <div className="list" style={{ marginTop: 0 }}>
-      {secs.map(s => <Row key={s.id} to={'/s/' + s.id} icon={<Folder size={20} />} label={s.name} />)}
-      <Row to="/sections" icon={<Layers size={20} />} label={t('manageSections')} />
-    </div>
-    <div className="list" style={{ marginTop: 24 }}>
-      <Row to="/search" icon={<Search size={20} />} label={t('search2')} /><Row to="/trash" icon={<Archive size={20} />} label={t('trash') + ' / ' + t('archiveTitle')} />
-      <Row to="/settings" icon={<Settings size={20} />} label={t('settings')} />
-    </div>
-  </>);
+  const t = useT(); const { lang, set } = useLang();
+  return (
+    <>
+      <h1>{t('more')}</h1>
+      <p className="sub">{t('moreHint')}</p>
+      <div className="card">
+        <strong>{t('settings')}</strong>
+        <p className="sub" style={{ marginTop: 8 }}>{t('language')}</p>
+        <div className="tabs">
+          <button className={'chip' + (lang === 'ar' ? ' on' : '')} onClick={() => set('ar')}>{t('arabic')}</button>
+          <button className={'chip' + (lang === 'en' ? ' on' : '')} onClick={() => set('en')}>{t('english')}</button>
+        </div>
+      </div>
+    </>
+  );
+}
+export function LibraryPage() {
+  const t = useT();
+  return (<><h1>{t('library')}</h1><div className="empty"><p>{t('libraryHint')}</p></div></>);
 }
