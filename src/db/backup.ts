@@ -3,7 +3,7 @@ import { db } from './db';
 export const BACKUP_FORMAT = 1;
 export interface BackupFile { app: 'mihwar'; format: number; schemaVersion: number; exportedAt: number; data: Record<string, any[]>; attachments?: { id: string; name: string; mime: string; size: number; data: string }[] }
 
-const toB64 = (b: Blob) => new Promise<string>((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1] ?? ''); r.onerror = () => rej(r.error); r.readAsDataURL(b); });
+const toB64 = async (b: Blob) => { const u = new Uint8Array(await b.arrayBuffer()); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode(...u.subarray(i, i + 0x8000)); return btoa(s); };
 const fromB64 = (d: string, mime: string) => { const bin = atob(d); const u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return new Blob([u], { type: mime }); };
 
 export async function exportAll(includeFiles = false): Promise<BackupFile> {
