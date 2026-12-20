@@ -1,7 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useNavigate, useParams } from 'react-router-dom';
 import { format, subDays } from 'date-fns';
-import { Pencil, Trash2 } from 'lucide-react';
+import { Pencil, Trash2, Archive } from 'lucide-react';
 import { repos } from '../../db/repo';
 import { useT } from '../../i18n/i18n';
 import { useUI } from '../../ui/store';
@@ -32,6 +32,7 @@ export function HabitDetail() {
       </div>
       <div className="actions" style={{ marginTop: 16, justifyContent: 'flex-start' }}>
         <button className="btn ghost" onClick={() => editHabit(h)}><Pencil size={16} /> {t('editHabit')}</button>
+        <button className="btn ghost" onClick={async () => { await repos.habits.archive(h.id); showToast(t('archived'), () => repos.habits.unarchive(h.id)); nav(-1); }}><Archive size={16} /> {t('archive')}</button>
         <button className="btn ghost danger" onClick={del}><Trash2 size={16} /> {t('delete')}</button>
       </div>
       <LinkedItems me={{ type: 'habit', id: h.id }} />

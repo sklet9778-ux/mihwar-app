@@ -8,8 +8,8 @@ export interface Field {
   key: string; label: string; required?: boolean; options?: { v: string; l: string }[]; excludeId?: string;
   type: 'text' | 'textarea' | 'date' | 'time' | 'number' | 'select' | 'section' | 'tags' | 'datetime' | 'file';
 }
-export function FormSheet({ title, fields, initial, onSave, onClose }: {
-  title: string; fields: Field[]; initial?: Record<string, any>; onSave: (v: Record<string, any>) => Promise<void>; onClose: () => void;
+export function FormSheet({ title, fields, initial, onSave, onClose, children }: {
+  title: string; fields: Field[]; initial?: Record<string, any>; onSave: (v: Record<string, any>) => Promise<void>; onClose: () => void; children?: React.ReactNode;
 }) {
   const t = useT(); const { showToast } = useUI();
   const [v, setV] = useState<Record<string, any>>({ ...initial }); const [err, setErr] = useState('');
@@ -31,6 +31,7 @@ export function FormSheet({ title, fields, initial, onSave, onClose }: {
             : <input className="input" autoFocus={i === 0} type={f.type === 'datetime' ? 'datetime-local' : f.type} inputMode={f.type === 'number' ? 'decimal' : undefined}
                 value={v[f.key] ?? ''} onChange={e => set(f.key, e.target.value)} />}
         </div>))}
+      {children}
       {err && <p className="err">{err}</p>}
       <div className="actions"><button className="btn ghost" onClick={onClose}>{t('cancel')}</button><button className="btn" onClick={save}>{t('save')}</button></div>
     </Sheet>

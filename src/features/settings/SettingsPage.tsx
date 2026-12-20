@@ -5,15 +5,16 @@ import { useUI } from '../../ui/store';
 import { BackBar } from '../../ui/Bits';
 import { exportAll, importMerge } from '../../db/backup';
 import { notify } from '../../ui/notify';
+import { PushCard, DriveCard } from './ConnectCards';
 
 export function SettingsPage() {
   const t = useT(); const { lang, set } = useLang(); const { showToast } = useUI();
   const perm = () => ('Notification' in window ? Notification.permission : 'unsupported');
   const [np, setNp] = useState<string>(perm()); const [persisted, setPersisted] = useState<boolean | null>(null);
   useEffect(() => { navigator.storage?.persisted?.().then(setPersisted).catch(() => setPersisted(null)); }, []);
-  const exp = async () => {
-    const f = await exportAll(); const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([JSON.stringify(f)], { type: 'application/json' })); a.download = `mihwar-backup-${format(new Date(), 'yyyy-MM-dd')}.json`; a.click();
+  const exp = async (full = false) => {
+    const f = await exportAll(full); const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(f)], { type: 'application/json' })); a.download = `mihwar-backup${full ? '-full' : ''}-${format(new Date(), 'yyyy-MM-dd')}.json`; a.click();
   };
   const imp = async (file?: File) => {
     if (!file) return;
@@ -30,10 +31,12 @@ export function SettingsPage() {
       <div className="actions" style={{ justifyContent: 'flex-start', flexWrap: 'wrap' }}>
         {np === 'default' && <button className="btn" onClick={async () => setNp(await Notification.requestPermission())}>{t('enableNotif')}</button>}
         {np === 'granted' && <button className="btn ghost" onClick={async () => showToast((await notify('مِحْوَر', t('notifTestOk'))) ? t('notifTestOk') : t('notifTestFail'))}>{t('testNotif')}</button>}</div></div>
+    <PushCard /><DriveCard />
     <div className="card" style={{ marginTop: 12 }}><strong>{t('dataSection')}</strong><p className="sub" style={{ margin: '4px 0' }}>{t('exportNote')}</p>
       <p className="sub">{persisted === null ? '' : persisted ? t('storageSafe') : t('storageUnsafe')}</p>
       <div className="actions" style={{ justifyContent: 'flex-start', flexWrap: 'wrap' }}>
-        <button className="btn" onClick={exp}>{t('exportData')}</button>
+        <button className="btn" onClick={() => exp(false)}>{t('exportData')}</button>
+        <button className="btn ghost" onClick={() => exp(true)}>{t('exportFull')}</button>
         <label className="btn ghost" style={{ display: 'inline-flex', alignItems: 'center' }}>{t('importData')}<input type="file" accept="application/json,.json" hidden onChange={e => imp(e.target.files?.[0])} /></label></div></div>
     <div className="card" style={{ marginTop: 12 }}><strong>{t('privacy')}</strong><p className="sub" style={{ marginTop: 4 }}>{t('privacyNote')}</p></div>
   </>);

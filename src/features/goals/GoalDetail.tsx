@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useNavigate, useParams } from 'react-router-dom';
 import { format } from 'date-fns';
-import { Circle, CheckCircle2, Pencil, Trash2, X } from 'lucide-react';
+import { Circle, CheckCircle2, Pencil, Trash2, X, Archive } from 'lucide-react';
 import { db } from '../../db/db';
 import { repos } from '../../db/repo';
 import { useT } from '../../i18n/i18n';
@@ -30,6 +30,7 @@ export function GoalDetail() {
       <Bar value={p} />
       <div className="actions" style={{ margin: '16px 0', justifyContent: 'flex-start' }}>
         <button className="btn ghost" onClick={() => editGoal(g)}><Pencil size={16} /> {t('editGoal')}</button>
+        <button className="btn ghost" onClick={async () => { await repos.goals.archive(id); showToast(t('archived'), () => repos.goals.unarchive(id)); nav(-1); }}><Archive size={16} /> {t('archive')}</button>
         <button className="btn ghost danger" onClick={del}><Trash2 size={16} /> {t('delete')}</button>
       </div>
       <h3 style={{ margin: '0 0 8px' }}>{t('milestones')}</h3>
