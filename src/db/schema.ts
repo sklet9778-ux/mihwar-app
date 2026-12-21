@@ -8,7 +8,7 @@ export type TaskStatus = 'todo' | 'doing' | 'done';
 
 export interface Section extends Base { name: string; description?: string; parentId?: ID | null; order: number; hidden?: boolean; icon?: string }
 export interface Tag extends Base { name: string }
-export interface Task extends Base { title: string; description?: string; startDate?: string; dueDate?: string; priority: Priority; status: TaskStatus; parentTaskId?: ID | null; sectionId?: ID | null; tagIds: ID[]; rrule?: string; completedAt?: number | null; order: number }
+export interface Task extends Base { title: string; description?: string; startDate?: string; dueDate?: string; priority: Priority; status: TaskStatus; parentTaskId?: ID | null; sectionId?: ID | null; tagIds: ID[]; rrule?: string; completedAt?: number | null; order: number; recurrenceOf?: ID | null }
 export interface Goal extends Base { title: string; description?: string; period: 'year' | 'month' | 'week' | 'custom'; dueDate?: string; manualProgress?: number; sectionId?: ID | null; tagIds: ID[] }
 export interface Milestone extends Base { goalId: ID; title: string; done: boolean; order: number }
 export interface Achievement extends Base { goalId: ID; text: string; date: string }
@@ -26,7 +26,7 @@ export interface Reminder extends Base { entityType?: string; entityId?: ID; tit
 export interface Link extends Base { fromType: string; fromId: ID; toType: string; toId: ID }
 export interface Tombstone { id: ID; table: string; deletedAt: number }
 export interface Setting { key: string; value: unknown; updatedAt: number }
-export interface DashboardWidget { id: ID; type: string; order: number; visible: boolean; options?: Record<string, unknown> }
+export interface DashboardWidget { id: ID; type: string; order: number; visible: boolean; options?: Record<string, unknown>; updatedAt?: number }
 export interface Attachment { id: ID; name: string; mime: string; size: number; blob: Blob }
 
 export const DB_NAME = 'mihwar';
