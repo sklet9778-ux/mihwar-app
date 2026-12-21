@@ -13,8 +13,8 @@ import { attempt } from '../ui/store';
 import { useGoalProgress } from './goals/progress';
 import type { DashboardWidget, Goal } from '../db/schema';
 
-const TYPES = ['summary', 'habits', 'goals', 'upcoming', 'shortcuts'] as const;
-const LABEL: Record<string, any> = { summary: 'widgetSummary', habits: 'widgetHabits', goals: 'widgetGoals', upcoming: 'widgetUpcoming', shortcuts: 'widgetShortcuts' };
+const TYPES = ['summary', 'worship', 'habits', 'goals', 'upcoming', 'shortcuts'] as const;
+const LABEL: Record<string, any> = { summary: 'widgetSummary', habits: 'widgetHabits', worship: 'widgetWorship', goals: 'widgetGoals', upcoming: 'widgetUpcoming', shortcuts: 'widgetShortcuts' };
 const td = () => format(new Date(), 'yyyy-MM-dd');
 
 function Summary() {
@@ -26,11 +26,20 @@ function Summary() {
 }
 function HabitsW() {
   const t = useT();
-  const h = useLiveQuery(async () => { const hs = (await repos.habits.list()).filter(x => x.days.includes(new Date().getDay()));
+  const h = useLiveQuery(async () => { const hs = (await repos.habits.list()).filter(x => x.category !== 'worship' && x.days.includes(new Date().getDay()));
     const ids = new Set((await db.table('habitLogs').where('date').equals(td()).filter((l: any) => !l.deletedAt).toArray()).map((l: any) => l.habitId));
     return { total: hs.length, done: hs.filter(x => ids.has(x.id)).length }; }, []);
   if (!h?.total) return null;
   return <Link to="/habits" className="card" style={{ display: 'block', textDecoration: 'none', color: 'inherit', marginBottom: 12 }}><strong>{t('habitsToday')}</strong><span style={{ float: 'inline-end', color: 'var(--pink-ink)', fontWeight: 600 }}>{h.done}/{h.total}</span></Link>;
+}
+function WorshipW() {
+  const t = useT();
+  const h = useLiveQuery(async () => { const hs = (await repos.habits.list()).filter(x => x.category === 'worship' && x.days.includes(new Date().getDay()));
+    const ids = new Set((await db.table('habitLogs').where('date').equals(td()).filter((l: any) => !l.deletedAt).toArray()).map((l: any) => l.habitId));
+    return { total: hs.length, done: hs.filter(x => ids.has(x.id)).length }; }, []);
+  if (!h?.total) return null;
+  return <Link to="/worship" className="card" style={{ display: 'block', textDecoration: 'none', color: 'inherit', marginBottom: 12 }}><strong>{t('worshipToday')}</strong><span style={{ float: 'inline-end', color: 'var(--pink-ink)', fontWeight: 600 }}>{h.done}/{h.total}</span>
+    <div style={{ marginTop: 8 }}><Bar value={Math.round(h.done / h.total * 100)} /></div></Link>;
 }
 function GoalRow({ g }: { g: Goal }) { const p = useGoalProgress(g); return <Link to={'/goals/' + g.id} style={{ textDecoration: 'none', color: 'inherit', display: 'block', margin: '8px 0' }}><small>{g.title} · {p}%</small><Bar value={p} /></Link>; }
 function GoalsW() { const t = useT(); const gs = (useLiveQuery(() => repos.goals.list(), []) ?? []).slice(0, 3); if (!gs.length) return null;
@@ -42,10 +51,10 @@ function Upcoming() {
   return <div className="card" style={{ marginBottom: 12 }}><strong>{t('widgetUpcoming')}</strong>{tasks.length ? tasks.map(x => <div key={x.id} style={{ display: 'flex', justifyContent: 'space-between', padding: '6px 0' }}><span>{x.title}</span><small>{x.dueDate}</small></div>) : <p className="sub">{t('nothingUpcoming')}</p>}</div>;
 }
 function Shortcuts() {
-  const t = useT(); const L: [string, string][] = [['/goals', 'goals'], ['/habits', 'habits'], ['/time', 'time'], ['/learning', 'learning'], ['/skills', 'skills'], ['/projects', 'projects'], ['/space', 'space'], ['/stats', 'stats']];
+  const t = useT(); const L: [string, string][] = [['/worship', 'worship'], ['/habits', 'habits'], ['/goals', 'goals'], ['/learning', 'learning'], ['/skills', 'skills'], ['/projects', 'projects'], ['/space', 'space'], ['/library', 'library'], ['/time', 'time'], ['/stats', 'stats'], ['/sections', 'sections']];
   return <div className="tabs" style={{ flexWrap: 'wrap', marginBottom: 12 }}>{L.map(([to, k]) => <Link key={to} to={to} className="chip" style={{ display: 'inline-flex', alignItems: 'center', textDecoration: 'none', color: 'inherit' }}>{t(k as any)}</Link>)}</div>;
 }
-const W: Record<string, () => JSX.Element | null> = { summary: Summary, habits: HabitsW, goals: GoalsW, upcoming: Upcoming, shortcuts: Shortcuts };
+const W: Record<string, () => JSX.Element | null> = { summary: Summary, worship: WorshipW, habits: HabitsW, goals: GoalsW, upcoming: Upcoming, shortcuts: Shortcuts };
 
 export function HomePage() {
   const t = useT(); const lang = useLang(s => s.lang); const nav = useNavigate(); const [cust, setCust] = useState(false);
