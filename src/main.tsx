@@ -7,8 +7,9 @@ import '@fontsource/ibm-plex-sans-arabic/600.css';
 import './ui/styles.css';
 import App from './App';
 import { initDb } from './db/db';
+import { installSwAutoUpdate } from './pwa/swUpdate';
 
-registerSW({ immediate: true });
+installSwAutoUpdate(registerSW);
 const root = createRoot(document.getElementById('root')!);
 initDb()
   .then(() => root.render(<StrictMode><App /></StrictMode>))

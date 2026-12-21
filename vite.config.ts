@@ -18,7 +18,17 @@ export default defineConfig({
           { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
       },
-      workbox: { importScripts: ['push-sw.js'], globPatterns: ['**/*.{js,css,html,woff2,png,svg}'], navigateFallback: 'index.html' },
+      workbox: {
+        importScripts: ['push-sw.js'],
+        globPatterns: ['**/*.{js,css,html,woff2,png,svg}'],
+        navigateFallback: 'index.html',
+        // New cacheId invalidates the stale precache stuck on devices;
+        // skipWaiting/clientsClaim make a fresh deploy take over at once.
+        cacheId: 'mihwar-v3',
+        skipWaiting: true,
+        clientsClaim: true,
+        cleanupOutdatedCaches: true,
+      },
     }),
   ],
 });
