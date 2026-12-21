@@ -4,7 +4,7 @@ import { Target } from 'lucide-react';
 import { repos } from '../../db/repo';
 import { useT } from '../../i18n/i18n';
 import { useUI } from '../../ui/store';
-import { BackBar, Bar } from '../../ui/Bits';
+import { BackBar, Bar, Loading } from '../../ui/Bits';
 import { useGoalProgress } from './progress';
 import type { Goal } from '../../db/schema';
 
@@ -20,11 +20,11 @@ function GoalCard({ g }: { g: Goal }) {
 }
 export function GoalsPage() {
   const t = useT(); const { editGoal } = useUI();
-  const goals = useLiveQuery(() => repos.goals.list(), []) ?? [];
+  const goals = useLiveQuery(() => repos.goals.list(), []);
   return (
     <>
       <BackBar title={t('goals')} />
-      {goals.length === 0 ? (
+      {goals === undefined ? <Loading /> : goals.length === 0 ? (
         <div className="empty"><Target size={40} strokeWidth={1.5} /><h3>{t('noGoals')}</h3><p>{t('noGoalsHint')}</p>
           <button className="btn" onClick={() => editGoal('new')}>{t('newGoal')}</button></div>
       ) : (<div className="list">{goals.map(g => <GoalCard key={g.id} g={g} />)}</div>)}
