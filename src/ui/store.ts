@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import type { Goal, Habit, Task } from '../db/schema';
+import { tr } from '../i18n/i18n';
 
 interface UI {
   addOpen: boolean; taskEdit: Task | 'new' | null; goalEdit: Goal | 'new' | null; habitEdit: Habit | 'new' | null;
@@ -20,3 +21,10 @@ export const useUI = create<UI>(set => ({
   showToast: (msg, undo) => { clearTimeout(timer); set({ toast: { msg, undo, id: Date.now() } }); timer = setTimeout(() => set({ toast: null }), 5000); },
   hideToast: () => set({ toast: null }),
 }));
+
+/** Surface a failed background action instead of failing silently. */
+export const failToast = () => useUI.getState().showToast(tr('actionFailed'));
+/** Run an async action; on failure show an error toast. Returns true on success. */
+export async function attempt(fn: () => Promise<unknown>): Promise<boolean> {
+  try { await fn(); return true; } catch { failToast(); return false; }
+}
