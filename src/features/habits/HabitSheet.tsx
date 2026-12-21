@@ -33,7 +33,7 @@ export function HabitSheet({ habit }: { habit: Habit | 'new' }) {
           <button key={d} className={'chip' + (days.includes(d) ? ' on' : '')} onClick={() => { flip(d); setErr(''); }}>{t(('d' + d) as Key)}</button>))}</div></div>
       <label className="field"><span>{t('time')}</span><input className="input" type="time" value={time} onChange={e => setTime(e.target.value)} /></label>
       <label className="field"><span>{t('duration')}</span><input className="input" type="number" min="1" inputMode="numeric" value={dur} onChange={e => setDur(e.target.value)} /></label>
-      <div className="field"><span>{t('section')}</span><SectionSelect value={sec} onChange={setSec} /></div>
+      <div className="field"><span>{t('section')}</span><SectionSelect value={sec} onChange={setSec} label={t('section')} /></div>
       {err && <p className="err">{err}</p>}
       <div className="actions"><button className="btn ghost" onClick={() => editHabit(null)}>{t('cancel')}</button><button className="btn" onClick={save}>{t('save')}</button></div>
     </Sheet>

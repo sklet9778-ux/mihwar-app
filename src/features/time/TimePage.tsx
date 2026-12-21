@@ -4,8 +4,8 @@ import { Play, Pause, Square, Trash2 } from 'lucide-react';
 import { format, startOfDay, subDays } from 'date-fns';
 import { repos } from '../../db/repo';
 import { useT } from '../../i18n/i18n';
-import { useUI } from '../../ui/store';
-import { BackBar, Empty } from '../../ui/Bits';
+import { attempt, useUI } from '../../ui/store';
+import { BackBar, Empty, Loading } from '../../ui/Bits';
 import { useTimer } from './timerStore';
 
 const mmss = (s: number) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
@@ -39,7 +39,7 @@ function TimerTab() {
       ) : (
         <div className="actions" style={{ marginTop: 16, justifyContent: 'center' }}>
           {tm.paused ? <button className="btn" onClick={tm.resume}><Play size={16} /> {t('resume')}</button> : <button className="btn ghost" onClick={tm.pause}><Pause size={16} /> {t('pause')}</button>}
-          <button className="btn" onClick={async () => { await tm.finish(); showToast(t('sessionSaved')); }}><Square size={16} /> {t('finish')}</button>
+          <button className="btn" onClick={() => attempt(async () => { await tm.finish(); showToast(t('sessionSaved')); })}><Square size={16} /> {t('finish')}</button>
         </div>
       )}
     </>
@@ -47,12 +47,14 @@ function TimerTab() {
 }
 function LogTab() {
   const t = useT(); const { showToast } = useUI();
-  const list = (useLiveQuery(() => repos.timeSessions.list(), []) ?? []).sort((a, b) => b.startedAt - a.startedAt);
+  const listQ = useLiveQuery(() => repos.timeSessions.list(), []);
+  if (listQ === undefined) return <Loading />;
+  const list = [...listQ].sort((a, b) => b.startedAt - a.startedAt);
   if (!list.length) return <Empty icon={null} title={t('noSessions')} />;
   return (<div className="list" style={{ marginTop: 0 }}>{list.map(s => (
     <div key={s.id} className="card row"><div className="t"><strong>{s.activity || t('noActivity')}</strong><small>{format(s.startedAt, 'yyyy-MM-dd HH:mm')}</small></div>
       <span>{Math.round(s.seconds / 60)} {t('minutesTotal')}</span>
-      <button className="check" aria-label={t('delete')} onClick={async () => { await repos.timeSessions.remove(s.id); showToast(t('itemDeleted'), () => repos.timeSessions.restore(s.id)); }}><Trash2 size={18} /></button></div>))}</div>);
+      <button className="check" aria-label={t('delete')} onClick={() => attempt(async () => { await repos.timeSessions.remove(s.id); showToast(t('itemDeleted'), () => attempt(() => repos.timeSessions.restore(s.id))); })}><Trash2 size={18} /></button></div>))}</div>);
 }
 function ReportsTab() {
   const t = useT(); const list = useLiveQuery(() => repos.timeSessions.list(), []) ?? [];

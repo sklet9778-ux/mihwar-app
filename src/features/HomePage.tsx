@@ -8,7 +8,8 @@ import { db } from '../db/db';
 import { repos } from '../db/repo';
 import { useLang, useT } from '../i18n/i18n';
 import { Sheet } from '../ui/Sheet';
-import { Bar } from '../ui/Bits';
+import { Bar, Loading } from '../ui/Bits';
+import { attempt } from '../ui/store';
 import { useGoalProgress } from './goals/progress';
 import type { DashboardWidget, Goal } from '../db/schema';
 
@@ -17,7 +18,8 @@ const LABEL: Record<string, any> = { summary: 'widgetSummary', habits: 'widgetHa
 const td = () => format(new Date(), 'yyyy-MM-dd');
 
 function Summary() {
-  const t = useT(); const tasks = useLiveQuery(() => repos.tasks.list(), []) ?? []; const d = td(); const open = tasks.filter(x => x.status !== 'done');
+  const t = useT(); const tasksQ = useLiveQuery(() => repos.tasks.list(), []); const tasks = tasksQ ?? []; const d = td(); const open = tasks.filter(x => x.status !== 'done');
+  if (tasksQ === undefined) return <Loading />;
   const c = (v: number, l: string) => <div className="card stat"><b>{v}</b><span>{l}</span></div>;
   return <div className="stats">{c(open.filter(x => x.dueDate === d).length, t('tasksToday'))}{c(open.filter(x => x.dueDate && x.dueDate < d).length, t('tasksOverdue'))}
     {c(tasks.filter(x => x.completedAt && format(x.completedAt, 'yyyy-MM-dd') === d).length, t('tasksDone'))}</div>;
@@ -34,7 +36,9 @@ function GoalRow({ g }: { g: Goal }) { const p = useGoalProgress(g); return <Lin
 function GoalsW() { const t = useT(); const gs = (useLiveQuery(() => repos.goals.list(), []) ?? []).slice(0, 3); if (!gs.length) return null;
   return <div className="card" style={{ marginBottom: 12 }}><strong>{t('widgetGoals')}</strong>{gs.map(g => <GoalRow key={g.id} g={g} />)}</div>; }
 function Upcoming() {
-  const t = useT(); const tasks = (useLiveQuery(() => repos.tasks.list(), []) ?? []).filter(x => x.status !== 'done' && x.dueDate).sort((a, b) => a.dueDate!.localeCompare(b.dueDate!)).slice(0, 5);
+  const t = useT(); const tasksQ = useLiveQuery(() => repos.tasks.list(), []);
+  const tasks = (tasksQ ?? []).filter(x => x.status !== 'done' && x.dueDate).sort((a, b) => a.dueDate!.localeCompare(b.dueDate!)).slice(0, 5);
+  if (tasksQ === undefined) return <div className="card" style={{ marginBottom: 12 }}><strong>{t('widgetUpcoming')}</strong><Loading /></div>;
   return <div className="card" style={{ marginBottom: 12 }}><strong>{t('widgetUpcoming')}</strong>{tasks.length ? tasks.map(x => <div key={x.id} style={{ display: 'flex', justifyContent: 'space-between', padding: '6px 0' }}><span>{x.title}</span><small>{x.dueDate}</small></div>) : <p className="sub">{t('nothingUpcoming')}</p>}</div>;
 }
 function Shortcuts() {
@@ -52,7 +56,7 @@ export function HomePage() {
       <button className="check" aria-label={t('search2')} onClick={() => nav('/search')}><Search size={22} /></button>
       <button className="check" aria-label={t('customize')} onClick={() => setCust(true)}><SlidersHorizontal size={22} /></button></div>
     <p className="sub">{format(new Date(), 'EEEE d MMMM yyyy', { locale: lang === 'ar' ? ar : enUS })}</p>
-    {layout?.filter(w => w.visible).map(w => { const C = W[w.type]; return <C key={w.id} />; })}
+    {layout === undefined ? <Loading /> : layout.filter(w => w.visible).map(w => { const C = W[w.type]; return <C key={w.id} />; })}
     {cust && layout && <Customize initial={layout} onClose={() => setCust(false)} />}
   </>);
 }
@@ -63,6 +67,6 @@ function Customize({ initial, onClose }: { initial: DashboardWidget[]; onClose: 
     <div className="list" style={{ marginTop: 0 }}>{rows.map((w, i) => (<div key={w.id} className="card row">
       <label className="t" style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}><input type="checkbox" checked={w.visible} onChange={() => setRows(rows.map(x => x.id === w.id ? { ...x, visible: !x.visible } : x))} /><strong>{t(LABEL[w.type])}</strong></label>
       <button className="check" aria-label={t('moveUp')} onClick={() => mv(i, -1)}><ArrowUp size={16} /></button><button className="check" aria-label={t('moveDown')} onClick={() => mv(i, 1)}><ArrowDown size={16} /></button></div>))}</div>
-    <div className="actions" style={{ marginTop: 16 }}><button className="btn" onClick={async () => { await db.table('dashboard').bulkPut(rows.map((r, i) => ({ ...r, order: i }))); onClose(); }}>{t('save')}</button></div>
+    <div className="actions" style={{ marginTop: 16 }}><button className="btn" onClick={() => attempt(async () => { await db.table('dashboard').bulkPut(rows.map((r, i) => ({ ...r, order: i, updatedAt: Date.now() }))); onClose(); })}>{t('save')}</button></div>
   </Sheet>);
 }

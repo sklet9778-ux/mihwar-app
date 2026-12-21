@@ -3,10 +3,12 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { Target, Repeat, Timer, GraduationCap, Sparkles, Briefcase, PenLine, BarChart3, Folder, Layers, Search, Archive, Settings, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useLang, useT } from '../i18n/i18n';
 import { repos } from '../db/repo';
+import { Loading } from '../ui/Bits';
 
 export function MorePage() {
   const t = useT(); const lang = useLang(s => s.lang); const Arrow = lang === 'ar' ? ChevronLeft : ChevronRight;
-  const secs = (useLiveQuery(() => repos.sections.list(), []) ?? []).filter(s => !s.parentId && !s.hidden).sort((a, b) => a.order - b.order);
+  const secsQ = useLiveQuery(() => repos.sections.list(), []);
+  const secs = (secsQ ?? []).filter(s => !s.parentId && !s.hidden).sort((a, b) => a.order - b.order);
   const Row = ({ to, icon, label }: { to: string; icon: React.ReactNode; label: string }) => (<Link to={to} className="card row sec">{icon}<span className="t"><strong>{label}</strong></span><Arrow size={18} /></Link>);
   return (<>
     <h1>{t('more')}</h1>
@@ -18,7 +20,7 @@ export function MorePage() {
     </div>
     <h3 style={{ margin: '24px 0 8px' }}>{t('sections')}</h3>
     <div className="list" style={{ marginTop: 0 }}>
-      {secs.map(s => <Row key={s.id} to={'/s/' + s.id} icon={<Folder size={20} />} label={s.name} />)}
+      {secsQ === undefined ? <Loading /> : secs.map(s => <Row key={s.id} to={'/s/' + s.id} icon={<Folder size={20} />} label={s.name} />)}
       <Row to="/sections" icon={<Layers size={20} />} label={t('manageSections')} />
     </div>
     <div className="list" style={{ marginTop: 24 }}>

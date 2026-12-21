@@ -48,9 +48,3 @@ export const KINDS: Record<string, Kind> = {
 };
 export const optLabel = (k: Kind, key: string, v: unknown, t: (k: Key) => string) =>
   { const op = k.fields.find(f => f.key === key)?.options?.find(x => x.v === v); return op ? t(op.l) : ''; };
-export function defaultSub(k: Kind, r: any, t: (k: Key) => string) {
-  if (k.sub) return k.sub(r, t);
-  const parts = k.fields.filter(f => f.type === 'select').map(f => optLabel(k, f.key, r[f.key], t));
-  k.fields.filter(f => f.type === 'date' && r[f.key]).forEach(f => parts.push(r[f.key]));
-  return parts.filter(Boolean).join(' · ');
-}

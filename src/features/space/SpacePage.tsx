@@ -4,8 +4,8 @@ import { PenLine, Trash2, Archive } from 'lucide-react';
 import { format } from 'date-fns';
 import { repos } from '../../db/repo';
 import { useT, type Key } from '../../i18n/i18n';
-import { useUI } from '../../ui/store';
-import { BackBar, Empty, useNewParam } from '../../ui/Bits';
+import { attempt, useUI } from '../../ui/store';
+import { BackBar, Empty, Loading, useNewParam } from '../../ui/Bits';
 import { FormSheet } from '../../ui/FormSheet';
 import type { Note } from '../../db/schema';
 
@@ -15,8 +15,8 @@ const KEY: Record<Note['kind'], Key> = { journal: 'journal', note: 'noteK', idea
 export function SpacePage() {
   const t = useT(); const { showToast } = useUI(); const [open, setOpen] = useNewParam();
   const [edit, setEdit] = useState<Note | null>(null); const [kind, setKind] = useState<Note['kind'] | 'all'>('all'); const [q, setQ] = useState('');
-  const all = useLiveQuery(() => repos.notes.list(), []) ?? [];
-  const list = all.filter(n => (kind === 'all' || n.kind === kind) && (!q.trim() || (n.title + ' ' + n.body).toLowerCase().includes(q.trim().toLowerCase())))
+  const all = useLiveQuery(() => repos.notes.list(), []);
+  const list = (all ?? []).filter(n => (kind === 'all' || n.kind === kind) && (!q.trim() || (n.title + ' ' + n.body).toLowerCase().includes(q.trim().toLowerCase())))
     .sort((a, b) => b.updatedAt - a.updatedAt);
   const form = (n?: Note) => (
     <FormSheet title={n ? t('editNote') : t('newNote')} onClose={() => { setOpen(false); setEdit(null); }}
@@ -27,15 +27,15 @@ export function SpacePage() {
         if (n) await repos.notes.update(n.id, d); else await repos.notes.create(d); }} />);
   return (<>
     <BackBar title={t('space')} />
-    <input className="input" placeholder={t('search2')} value={q} onChange={e => setQ(e.target.value)} />
+    <input className="input" aria-label={t('search2')} placeholder={t('search2')} value={q} onChange={e => setQ(e.target.value)} />
     <div className="tabs" style={{ marginTop: 12, flexWrap: 'wrap' }}>
       <button className={'chip' + (kind === 'all' ? ' on' : '')} onClick={() => setKind('all')}>{t('all')}</button>
       {KINDS.map(k => <button key={k} className={'chip' + (kind === k ? ' on' : '')} onClick={() => setKind(k)}>{t(KEY[k])}</button>)}</div>
-    {list.length === 0 ? <Empty icon={<PenLine size={40} strokeWidth={1.5} />} title={t('noNotes')} hint={t('noNotesHint')} action={t('newNote')} onAction={() => setOpen(true)} /> : (<>
+    {all === undefined ? <Loading /> : list.length === 0 ? <Empty icon={<PenLine size={40} strokeWidth={1.5} />} title={t('noNotes')} hint={t('noNotesHint')} action={t('newNote')} onAction={() => setOpen(true)} /> : (<>
       <div className="list">{list.map(n => (<div key={n.id} className="card row"><button className="t" onClick={() => setEdit(n)}><strong>{n.title}</strong>
         <small>{t(KEY[n.kind])}{n.date ? ' · ' + n.date : ''}{n.body ? ' · ' + n.body.slice(0, 40) : ''}</small></button>
-        <button className="check" aria-label={t('archive')} onClick={async () => { await repos.notes.archive(n.id); showToast(t('archived'), () => repos.notes.unarchive(n.id)); }}><Archive size={18} /></button>
-        <button className="check" aria-label={t('delete')} onClick={async () => { await repos.notes.remove(n.id); showToast(t('itemDeleted'), () => repos.notes.restore(n.id)); }}><Trash2 size={18} /></button></div>))}</div>
+        <button className="check" aria-label={t('archive')} onClick={() => attempt(async () => { await repos.notes.archive(n.id); showToast(t('archived'), () => attempt(() => repos.notes.unarchive(n.id))); })}><Archive size={18} /></button>
+        <button className="check" aria-label={t('delete')} onClick={() => attempt(async () => { await repos.notes.remove(n.id); showToast(t('itemDeleted'), () => attempt(() => repos.notes.restore(n.id))); })}><Trash2 size={18} /></button></div>))}</div>
       <button className="btn ghost" style={{ marginTop: 12 }} onClick={() => setOpen(true)}>{t('newNote')}</button></>)}
     {open && form()}{edit && form(edit)}
   </>);

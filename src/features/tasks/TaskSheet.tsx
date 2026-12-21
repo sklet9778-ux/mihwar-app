@@ -4,7 +4,7 @@ import { format } from 'date-fns';
 import { Circle, CheckCircle2, X } from 'lucide-react';
 import { FormSheet } from '../../ui/FormSheet';
 import { useT, type Key } from '../../i18n/i18n';
-import { useUI } from '../../ui/store';
+import { attempt, useUI } from '../../ui/store';
 import { db } from '../../db/db';
 import { repos } from '../../db/repo';
 import { FREQS } from '../../domain/recurrence';
@@ -14,15 +14,15 @@ import type { Reminder, Task } from '../../db/schema';
 function Subtasks({ parentId }: { parentId: string }) {
   const t = useT(); const [title, setTitle] = useState('');
   const subs = useLiveQuery(() => db.table<Task>('tasks').where('parentTaskId').equals(parentId).filter(x => !x.deletedAt).toArray(), [parentId]) ?? [];
-  const add = async () => { if (!title.trim()) return; await repos.tasks.create({ title: title.trim(), priority: 'medium', status: 'todo', parentTaskId: parentId, tagIds: [], order: Date.now() }); setTitle(''); };
+  const add = () => { if (title.trim()) attempt(async () => { await repos.tasks.create({ title: title.trim(), priority: 'medium', status: 'todo', parentTaskId: parentId, tagIds: [], order: Date.now() }); setTitle(''); }); };
   return (
     <div className="field"><span>{t('subtasks')}</span>
       {subs.map(s => (<div key={s.id} className={'row' + (s.status === 'done' ? ' done' : '')} style={{ padding: 0, minHeight: 44 }}>
-        <button type="button" className="check" onClick={() => repos.tasks.update(s.id, s.status === 'done' ? { status: 'todo', completedAt: null } : { status: 'done', completedAt: Date.now() })}>{s.status === 'done' ? <CheckCircle2 /> : <Circle />}</button>
+        <button type="button" className="check" aria-label={t('toggleDone')} onClick={() => attempt(() => repos.tasks.update(s.id, s.status === 'done' ? { status: 'todo', completedAt: null } : { status: 'done', completedAt: Date.now() }))}>{s.status === 'done' ? <CheckCircle2 /> : <Circle />}</button>
         <div className="t"><strong>{s.title}</strong></div>
-        <button type="button" className="check" aria-label={t('delete')} onClick={() => repos.tasks.remove(s.id)}><X size={16} /></button></div>))}
-      <div style={{ display: 'flex', gap: 8 }}><input className="input" placeholder={t('addSubtask')} value={title} onChange={e => setTitle(e.target.value)} onKeyDown={e => e.key === 'Enter' && add()} />
-        <button type="button" className="btn" onClick={add}>+</button></div></div>
+        <button type="button" className="check" aria-label={t('delete')} onClick={() => attempt(() => repos.tasks.remove(s.id))}><X size={16} /></button></div>))}
+      <div style={{ display: 'flex', gap: 8 }}><input className="input" aria-label={t('addSubtask')} placeholder={t('addSubtask')} value={title} onChange={e => setTitle(e.target.value)} onKeyDown={e => e.key === 'Enter' && add()} />
+        <button type="button" className="btn" aria-label={t('addSubtask')} onClick={add}>+</button></div></div>
   );
 }
 export function TaskSheet({ task }: { task: Task | 'new' }) {
