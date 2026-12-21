@@ -31,7 +31,7 @@ export const ENTITY_SPECS: Record<string, Spec> = {
   goals: S({ title: 'string', description: '?string', period: 'enum:year,month,week,custom', dueDate: '?date', manualProgress: '?number', sectionId: '?string', tagIds: 'string[]' }),
   milestones: S({ goalId: 'string', title: 'string', done: 'boolean', order: 'number' }),
   achievements: S({ goalId: 'string', text: 'string', date: 'date' }),
-  habits: S({ title: 'string', days: 'number[]', time: '?string', durationMin: '?number', sectionId: '?string', tagIds: 'string[]' }),
+  habits: S({ title: 'string', days: 'number[]', time: '?string', durationMin: '?number', sectionId: '?string', tagIds: 'string[]', category: '?enum:habit,worship', group: '?string', seedKey: '?string', order: '?number' }),
   habitLogs: S({ habitId: 'string', date: 'date' }),
   timeSessions: S({ kind: 'enum:focus,custom', startedAt: 'number', seconds: 'number', taskId: '?string', activity: '?string' }),
   paths: S({ title: 'string', description: '?string', sectionId: '?string' }),

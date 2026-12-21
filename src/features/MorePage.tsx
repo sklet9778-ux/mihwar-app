@@ -1,31 +1,56 @@
 import { Link } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { Target, Repeat, Timer, GraduationCap, Sparkles, Briefcase, PenLine, BarChart3, Folder, Layers, Search, Archive, Settings, ChevronLeft, ChevronRight } from 'lucide-react';
-import { useLang, useT } from '../i18n/i18n';
+import {
+  Home, ListChecks, Repeat, MoonStar, Target, GraduationCap, Sparkles, Briefcase,
+  PenLine, BookMarked, Timer, BarChart3, Folder, Layers, Search, Archive, Settings,
+} from 'lucide-react';
+import { useT, type Key } from '../i18n/i18n';
 import { repos } from '../db/repo';
 import { Loading } from '../ui/Bits';
 
+/** Every area of the app, Notion-style: one clear grid, nothing buried. */
+const AREAS: { to: string; icon: React.ReactNode; label: Key }[] = [
+  { to: '/', icon: <Home size={24} />, label: 'home' },
+  { to: '/planning', icon: <ListChecks size={24} />, label: 'planning' },
+  { to: '/habits', icon: <Repeat size={24} />, label: 'habits' },
+  { to: '/worship', icon: <MoonStar size={24} />, label: 'worship' },
+  { to: '/goals', icon: <Target size={24} />, label: 'goals' },
+  { to: '/learning', icon: <GraduationCap size={24} />, label: 'learning' },
+  { to: '/skills', icon: <Sparkles size={24} />, label: 'skills' },
+  { to: '/projects', icon: <Briefcase size={24} />, label: 'projects' },
+  { to: '/space', icon: <PenLine size={24} />, label: 'space' },
+  { to: '/library', icon: <BookMarked size={24} />, label: 'library' },
+  { to: '/time', icon: <Timer size={24} />, label: 'time' },
+  { to: '/stats', icon: <BarChart3 size={24} />, label: 'stats' },
+  { to: '/sections', icon: <Layers size={24} />, label: 'sections' },
+  { to: '/search', icon: <Search size={24} />, label: 'search2' },
+  { to: '/trash', icon: <Archive size={24} />, label: 'trash' },
+  { to: '/settings', icon: <Settings size={24} />, label: 'settings' },
+];
+
 export function MorePage() {
-  const t = useT(); const lang = useLang(s => s.lang); const Arrow = lang === 'ar' ? ChevronLeft : ChevronRight;
+  const t = useT();
   const secsQ = useLiveQuery(() => repos.sections.list(), []);
   const secs = (secsQ ?? []).filter(s => !s.parentId && !s.hidden).sort((a, b) => a.order - b.order);
-  const Row = ({ to, icon, label }: { to: string; icon: React.ReactNode; label: string }) => (<Link to={to} className="card row sec">{icon}<span className="t"><strong>{label}</strong></span><Arrow size={18} /></Link>);
+  const Tile = ({ to, icon, label }: { to: string; icon: React.ReactNode; label: string }) => (
+    <Link to={to} className="card tile">{icon}<strong>{label}</strong></Link>
+  );
   return (<>
-    <h1>{t('more')}</h1>
-    <div className="list" style={{ marginTop: 8 }}>
-      <Row to="/goals" icon={<Target size={20} />} label={t('goals')} /><Row to="/habits" icon={<Repeat size={20} />} label={t('habits')} />
-      <Row to="/time" icon={<Timer size={20} />} label={t('time')} /><Row to="/learning" icon={<GraduationCap size={20} />} label={t('learning')} />
-      <Row to="/skills" icon={<Sparkles size={20} />} label={t('skills')} /><Row to="/projects" icon={<Briefcase size={20} />} label={t('projects')} />
-      <Row to="/space" icon={<PenLine size={20} />} label={t('space')} /><Row to="/stats" icon={<BarChart3 size={20} />} label={t('stats')} />
+    <h1>{t('allSections')}</h1>
+    <p className="sub">{t('sectionsHint')}</p>
+    <div className="tiles">
+      {AREAS.map(a => <Tile key={a.to} to={a.to} icon={a.icon} label={t(a.label)} />)}
     </div>
     <h3 style={{ margin: '24px 0 8px' }}>{t('sections')}</h3>
-    <div className="list" style={{ marginTop: 0 }}>
-      {secsQ === undefined ? <Loading /> : secs.map(s => <Row key={s.id} to={'/s/' + s.id} icon={<Folder size={20} />} label={s.name} />)}
-      <Row to="/sections" icon={<Layers size={20} />} label={t('manageSections')} />
-    </div>
-    <div className="list" style={{ marginTop: 24 }}>
-      <Row to="/search" icon={<Search size={20} />} label={t('search2')} /><Row to="/trash" icon={<Archive size={20} />} label={t('trash') + ' / ' + t('archiveTitle')} />
-      <Row to="/settings" icon={<Settings size={20} />} label={t('settings')} />
-    </div>
+    {secsQ === undefined ? <Loading /> : secs.length === 0 ? (
+      <div className="list" style={{ marginTop: 0 }}>
+        <Link to="/sections" className="card row sec"><Layers size={20} /><span className="t"><strong>{t('manageSections')}</strong></span></Link>
+      </div>
+    ) : (
+      <div className="tiles">
+        {secs.map(s => <Tile key={s.id} to={'/s/' + s.id} icon={<Folder size={24} />} label={s.name} />)}
+        <Tile to="/sections" icon={<Layers size={24} />} label={t('manageSections')} />
+      </div>
+    )}
   </>);
 }

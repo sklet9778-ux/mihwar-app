@@ -3,11 +3,11 @@ import type { Goal, Habit, Task } from '../db/schema';
 import { tr } from '../i18n/i18n';
 
 interface UI {
-  addOpen: boolean; taskEdit: Task | 'new' | null; goalEdit: Goal | 'new' | null; habitEdit: Habit | 'new' | null;
+  addOpen: boolean; taskEdit: Task | 'new' | null; goalEdit: Goal | 'new' | null; habitEdit: Habit | 'new' | 'new-worship' | null;
   generic: { kind: string; rec: any } | null;
   toast: { msg: string; undo?: () => void; id: number } | null;
   setAdd: (v: boolean) => void;
-  editTask: (t: Task | 'new' | null) => void; editGoal: (g: Goal | 'new' | null) => void; editHabit: (h: Habit | 'new' | null) => void; editGeneric: (g: { kind: string; rec: any } | null) => void;
+  editTask: (t: Task | 'new' | null) => void; editGoal: (g: Goal | 'new' | null) => void; editHabit: (h: Habit | 'new' | 'new-worship' | null) => void; editGeneric: (g: { kind: string; rec: any } | null) => void;
   showToast: (msg: string, undo?: () => void) => void; hideToast: () => void;
 }
 let timer: ReturnType<typeof setTimeout>;
