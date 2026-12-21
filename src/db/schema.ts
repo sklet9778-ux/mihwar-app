@@ -12,7 +12,7 @@ export interface Task extends Base { title: string; description?: string; startD
 export interface Goal extends Base { title: string; description?: string; period: 'year' | 'month' | 'week' | 'custom'; dueDate?: string; manualProgress?: number; sectionId?: ID | null; tagIds: ID[] }
 export interface Milestone extends Base { goalId: ID; title: string; done: boolean; order: number }
 export interface Achievement extends Base { goalId: ID; text: string; date: string }
-export interface Habit extends Base { title: string; days: number[]; time?: string; durationMin?: number; sectionId?: ID | null; tagIds: ID[] }
+export interface Habit extends Base { title: string; days: number[]; time?: string; durationMin?: number; sectionId?: ID | null; tagIds: ID[]; category?: 'habit' | 'worship'; group?: string; seedKey?: string; order?: number }
 export interface HabitLog extends Base { habitId: ID; date: string }
 export interface TimeSession extends Base { kind: 'focus' | 'custom'; startedAt: number; seconds: number; taskId?: ID | null; activity?: string }
 export interface LearningPath extends Base { title: string; description?: string; sectionId?: ID | null }
