@@ -18,3 +18,7 @@ export function useProgress(type: 'goal' | 'project', id: string, manual?: numbe
   return useLiveQuery(() => computeProgress(type, id, manual), [type, id, manual]) ?? 0;
 }
 export const useGoalProgress = (g: Goal) => useProgress('goal', g.id, g.manualProgress);
+/** Progress for any milestone owner (goal/project) by ref type, as used by generic detail pages. */
+export function useOwnerProgress(type: string, id: string): number {
+  return useProgress(type === 'goal' ? 'goal' : 'project', id);
+}
