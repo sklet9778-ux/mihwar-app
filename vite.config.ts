@@ -8,6 +8,7 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
+      includeManifestIcons: false,
       manifest: {
         name: 'مِحْوَر', short_name: 'مِحْوَر', lang: 'ar', dir: 'rtl',
         start_url: './', scope: './', display: 'standalone',
@@ -20,7 +21,11 @@ export default defineConfig({
       },
       workbox: {
         importScripts: ['push-sw.js'],
-        globPatterns: ['**/*.{js,css,html,woff2,png,svg}'],
+        globPatterns: ['**/*.{js,css,html,svg}'],
+        // Fonts/icons are inlined (data URIs) in the Pages deploy and the
+        // binary files are not on gh-pages; precaching them 404s and the
+        // whole service-worker install fails, pinning devices to old builds.
+        globIgnores: ['**/vendor-fontsource*.css'],
         navigateFallback: 'index.html',
         // New cacheId invalidates the stale precache stuck on devices;
         // skipWaiting/clientsClaim make a fresh deploy take over at once.
