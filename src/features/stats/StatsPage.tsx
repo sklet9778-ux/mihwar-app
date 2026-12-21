@@ -4,7 +4,7 @@ import { addDays, format, startOfDay, subDays } from 'date-fns';
 import { db } from '../../db/db';
 import { repos } from '../../db/repo';
 import { useT } from '../../i18n/i18n';
-import { BackBar } from '../../ui/Bits';
+import { BackBar, Loading } from '../../ui/Bits';
 import { computeProgress } from '../goals/progress';
 
 export function StatsPage() {
@@ -33,6 +33,7 @@ export function StatsPage() {
   return (<>
     <BackBar title={t('stats')} />
     <div className="tabs">{(['day', 'weekR', 'monthR'] as const).map(k => <button key={k} className={'chip' + (tab === k ? ' on' : '')} onClick={() => setTab(k)}>{t(k)}</button>)}</div>
+    {d === undefined && <Loading />}
     <div className="stats" style={{ gridTemplateColumns: 'repeat(2,1fr)' }}>{cards.map(([l, v]) => <div key={l} className="card stat"><b>{v}</b><span>{l}</span></div>)}</div>
     {d && <div className="card"><strong>{t('perDay')}</strong><div className="chart" style={{ marginTop: 12 }}>{d.perDay.map(x => (<div key={x.d} className="col"><div style={{ height: (x.c / max) * 80 + 2 }} /><small>{format(x.d, 'd')}</small></div>))}</div></div>}
   </>);
