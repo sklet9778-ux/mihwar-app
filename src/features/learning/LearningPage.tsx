@@ -4,7 +4,7 @@ import { GraduationCap } from 'lucide-react';
 import { db } from '../../db/db';
 import { repos } from '../../db/repo';
 import { useT } from '../../i18n/i18n';
-import { BackBar, Bar, Empty, useNewParam } from '../../ui/Bits';
+import { BackBar, Bar, Empty, Loading, useNewParam } from '../../ui/Bits';
 import { FormSheet } from '../../ui/FormSheet';
 
 export function LearningPage() {
@@ -17,11 +17,11 @@ export function LearningPage() {
       out.push({ p, total: ls.length, done: ls.filter(l => l.done).length });
     }
     return out;
-  }, []) ?? [];
+  }, []);
   return (
     <>
       <BackBar title={t('learning')} />
-      {rows.length === 0 ? <Empty icon={<GraduationCap size={40} strokeWidth={1.5} />} title={t('noPaths')} hint={t('noPathsHint')} action={t('newPath')} onAction={() => setOpen(true)} /> : (
+      {rows === undefined ? <Loading /> : rows.length === 0 ? <Empty icon={<GraduationCap size={40} strokeWidth={1.5} />} title={t('noPaths')} hint={t('noPathsHint')} action={t('newPath')} onAction={() => setOpen(true)} /> : (
         <><div className="list" style={{ marginTop: 0 }}>{rows.map(({ p, total, done }) => (
           <button key={p.id} className="card" style={{ textAlign: 'start', width: '100%' }} onClick={() => nav('/learning/' + p.id)}>
             <strong>{p.title}</strong><small style={{ display: 'block', color: 'var(--text2)', margin: '2px 0 8px' }}>{done}/{total} {t('lessonsOf')}</small>
