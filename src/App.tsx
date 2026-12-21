@@ -1,6 +1,6 @@
 import { Component, useEffect, type ReactNode } from 'react';
 import { BrowserRouter, NavLink, Navigate, Route, Routes, useNavigate, useLocation } from 'react-router-dom';
-import { Home, CalendarCheck, Plus, BookMarked, Menu, ListChecks, Target, Repeat, GraduationCap, Sparkles, Briefcase, PenLine } from 'lucide-react';
+import { Home, CalendarCheck, Plus, LayoutGrid, ListChecks, Target, Repeat, MoonStar, GraduationCap, Sparkles, Briefcase, PenLine, BookMarked } from 'lucide-react';
 import { useLang, useT } from './i18n/i18n';
 import { useUI } from './ui/store';
 import { Sheet } from './ui/Sheet';
@@ -31,6 +31,7 @@ import { GoalSheet } from './features/goals/GoalSheet';
 import { HabitsPage } from './features/habits/HabitsPage';
 import { HabitDetail } from './features/habits/HabitDetail';
 import { HabitSheet } from './features/habits/HabitSheet';
+import { WorshipPage } from './features/worship/WorshipPage';
 
 class ErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
   state = { failed: false };
@@ -68,6 +69,8 @@ function Shell() {
             <Route path="/goals/:id" element={<GoalDetail />} />
             <Route path="/habits" element={<HabitsPage />} />
             <Route path="/habits/:id" element={<HabitDetail />} />
+            <Route path="/worship" element={<WorshipPage />} />
+            <Route path="/worship/:id" element={<HabitDetail />} />
             <Route path="/learning" element={<LearningPage />} />
             <Route path="/learning/:id" element={<PathDetail />} />
             <Route path="/skills" element={<SkillsPage />} />
@@ -96,8 +99,8 @@ function Shell() {
         <NavLink to="/" end><Home size={22} />{t('home')}</NavLink>
         <NavLink to="/planning"><CalendarCheck size={22} />{t('planning')}</NavLink>
         <button className="fab" onClick={() => setAdd(true)} aria-label={t('add')}><Plus /></button>
-        <NavLink to="/library"><BookMarked size={22} />{t('library')}</NavLink>
-        <NavLink to="/more"><Menu size={22} />{t('more')}</NavLink>
+        <NavLink to="/habits"><Repeat size={22} />{t('habits')}</NavLink>
+        <NavLink to="/more"><LayoutGrid size={22} />{t('allSections')}</NavLink>
       </nav>
       {addOpen && (
         <Sheet title={t('add')} onClose={() => setAdd(false)}>
@@ -105,6 +108,7 @@ function Shell() {
             <button className="opt" onClick={() => editTask('new')}><ListChecks size={20} />{t('task')}</button>
             <button className="opt" onClick={() => editGoal('new')}><Target size={20} />{t('goal')}</button>
             <button className="opt" onClick={() => editHabit('new')}><Repeat size={20} />{t('habit')}</button>
+            <button className="opt" onClick={() => editHabit('new-worship')}><MoonStar size={20} />{t('worship')}</button>
             <button className="opt" onClick={() => go('/learning?new=1')}><GraduationCap size={20} />{t('path')}</button>
             <button className="opt" onClick={() => go('/skills?new=1')}><Sparkles size={20} />{t('skill')}</button>
             <button className="opt" onClick={() => go('/projects?new=1')}><Briefcase size={20} />{t('project')}</button>
@@ -125,4 +129,4 @@ function Shell() {
     </div>
   );
 }
-export default function App() { return <BrowserRouter><Shell /></BrowserRouter>; }
+export default function App() { return <BrowserRouter basename={import.meta.env.BASE_URL}><Shell /></BrowserRouter>; }
