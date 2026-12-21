@@ -12,10 +12,11 @@ beforeEach(async () => { await initDb(); for (const t of db.tables) await t.clea
 
 describe('recurrence', () => {
   it('computes next dates', () => {
-    expect(nextDue('FREQ=DAILY', '2026-12-19')).toBe('2026-12-20');
-    expect(nextDue('FREQ=WEEKLY', '2026-12-19')).toBe('2026-12-26');
-    expect(nextDue('FREQ=MONTHLY', '2026-01-31')).toBe('2026-02-28');
-    expect(nextDue('FREQ=YEARLY', '2026-12-19')).toBe('2027-12-19');
+    const today = new Date('2026-12-19T12:00:00');
+    expect(nextDue('FREQ=DAILY', '2026-12-19', today)).toBe('2026-12-20');
+    expect(nextDue('FREQ=WEEKLY', '2026-12-19', today)).toBe('2026-12-26');
+    expect(nextDue('FREQ=MONTHLY', '2026-01-31', new Date('2026-01-31T12:00:00'))).toBe('2026-02-28');
+    expect(nextDue('FREQ=YEARLY', '2026-12-19', today)).toBe('2027-12-19');
   });
   it('completing a recurring task creates the next one with links', async () => {
     const g = await repos.goals.create({ title: 'g', period: 'year', tagIds: [] });
@@ -31,7 +32,8 @@ describe('recurrence', () => {
 describe('drive merge', () => {
   it('remote tombstone deletes local record', async () => {
     const g = await repos.goals.create({ title: 'g', period: 'year', tagIds: [] });
-    const r = await mergeRemote({ data: { tombstones: [{ id: g.id, table: 'goals', deletedAt: Date.now() }] } }, 0);
+    // lastSync after creation: record was synced and not edited since, so the delete applies
+    const r = await mergeRemote({ data: { tombstones: [{ id: g.id, table: 'goals', deletedAt: Date.now() }] } }, g.updatedAt);
     expect(r.deleted).toBe(1); expect(await repos.goals.get(g.id)).toBeUndefined();
   });
   it('adds new remote records and applies newer ones', async () => {
