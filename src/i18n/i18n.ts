@@ -330,6 +330,13 @@ const ar = {
   pushKeyWarn: 'تنبيه: يجب أن يطابق مفتاح VAPID في الخادم مفتاح التطبيق، وإلا لن تصل الإشعارات. إن غيّرتِ الخادم أو مفاتيحه فأوقفي الإشعارات ثم فعّليها من جديد.',
   pushKeyMismatch: 'مفتاح الخادم لا يطابق مفتاح التطبيق، ولن تصل الإشعارات. تحققي من إعداد VAPID_PUBLIC في الخادم.',
   pushKeyOk: 'مفتاح الخادم مطابق لمفتاح التطبيق.',
+  worship: 'العبادات', worshipToday: 'عبادات اليوم', widgetWorship: 'عبادات اليوم', newWorship: 'عبادة جديدة', editWorship: 'تعديل العبادة',
+  noWorship: 'لا عبادات بعد', noWorshipHint: 'أضيفي عبادة وتابعيها يوماً بيوم', worshipHint: 'الصلوات والأذكار والورد في مكان واحد، علّمي على ما أتممتِه اليوم',
+  groupPrayers: 'الصلوات الخمس', groupAdhkar: 'الأذكار', groupQuran: 'القرآن والحفظ', groupNawafil: 'النوافل والقيام', groupFasting: 'الصيام', groupOther: 'عبادات أخرى',
+  wFajr: 'صلاة الفجر', wDhuhr: 'صلاة الظهر', wAsr: 'صلاة العصر', wMaghrib: 'صلاة المغرب', wIsha: 'صلاة العشاء',
+  wAdhkarMorning: 'أذكار الصباح', wAdhkarEvening: 'أذكار المساء', wQuranWird: 'ورد القرآن', wQuranReview: 'مراجعة الحفظ',
+  wSunan: 'السنن الرواتب', wQiyam: 'قيام الليل', wFastMonThu: 'صيام الاثنين والخميس',
+  allSections: 'كل الأقسام', sectionsHint: 'كل مساحاتك في مكان واحد', habitsHint: 'علّمي على عادات اليوم وتابعي سلسلتك', group: 'المجموعة',
 };
 const en: typeof ar = {
   home: 'Home',
@@ -661,6 +668,14 @@ const en: typeof ar = {
   pushKeyWarn: "Warning: the server's VAPID key must match the app's key or notifications won't arrive. If you changed the server or its keys, disable notifications then enable them again.",
   pushKeyMismatch: "The server key doesn't match the app key, so notifications won't arrive. Check VAPID_PUBLIC on the server.",
   pushKeyOk: "The server key matches the app key.",
+  worship: 'Worship', worshipToday: 'Worship today', widgetWorship: 'Worship today', newWorship: 'New worship item', editWorship: 'Edit worship item',
+  noWorship: 'No worship items yet', noWorshipHint: 'Add one and track it day by day', worshipHint: 'Prayers, adhkar and Quran in one place — tick what you completed today',
+  groupPrayers: 'The five prayers', groupAdhkar: 'Adhkar', groupQuran: 'Quran & memorization', groupNawafil: 'Voluntary prayers & night prayer', groupFasting: 'Fasting', groupOther: 'Other worship',
+  wFajr: 'Fajr prayer', wDhuhr: 'Dhuhr prayer', wAsr: 'Asr prayer', wMaghrib: 'Maghrib prayer', wIsha: 'Isha prayer',
+  wAdhkarMorning: 'Morning adhkar', wAdhkarEvening: 'Evening adhkar', wQuranWird: 'Quran wird', wQuranReview: 'Memorization review',
+  wSunan: 'Regular sunnah prayers', wQiyam: 'Night prayer (qiyam)', wFastMonThu: 'Monday & Thursday fasting',
+  allSections: 'All sections', sectionsHint: 'All your spaces in one place', habitsHint: 'Tick today\'s habits and follow your streak', group: 'Group',
+
 };
 const dict = { ar, en };
 export type Lang = 'ar' | 'en';
