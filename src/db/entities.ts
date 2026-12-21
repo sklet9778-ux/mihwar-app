@@ -9,7 +9,7 @@ export const REF_TYPES = Object.keys(byType) as RefType[];
 
 export function pathOf(type: string, id: string) {
   switch (type) {
-    case 'goal': return `/goals/${id}`; case 'habit': return `/habits/${id}`; case 'project': return `/projects/${id}`;
+    case 'goal': return `/goals/${id}`; case 'habit': return `/habits/${id}`; case 'worship': return `/worship/${id}`; case 'project': return `/projects/${id}`;
     case 'skill': return `/skills/${id}`; case 'path': return `/learning/${id}`; case 'note': return '/space';
     case 'library': return '/library'; default: return '/planning';
   }
